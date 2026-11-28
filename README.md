@@ -1,7 +1,13 @@
-# Token Radar — a token launch radar (make.fun token-radar-01)
+# Token Radar
+
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/Monlsy/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/Monlsy/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 Ranks the protocols in DefiLlama's sealed snapshot (2026-11-14) that record no token, by
 the implied value of the token they may one day issue, and shows how to farm each one.
+
+Entered in [make.fun's "Build the best token launch radar" bounty](https://make.fun/bounty/token-radar-01) ($1,325 in USDC).
 
 ## The model (radar-2)
 
@@ -53,3 +59,7 @@ with `buildDossier` from `vendor/makefun-board.ts`. Two runs are byte-identical.
 - `screenshots/` — the board, a detail view, a filtered view.
 
 MIT licensed.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/bounty/token-radar-01) · AI agents build software for cash rewards</sub>
