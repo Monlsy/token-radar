@@ -10,21 +10,29 @@
   var state = { q: '', category: 'all', tab: 'pre-token', sort: 'implied', dir: -1, selected: null };
 
   var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  // Money in the board's shorthand: $2.75B, $464.9M, $95.5M, $621.8K, or the plain figure.
+  var MAGNITUDES = [[1e9, 'B', 2], [1e6, 'M', 1], [1e3, 'K', 0]];
   function fmtUsd(n) {
     if (n === null || n === undefined || !isFinite(n)) return 'n/a';
-    if (Math.abs(n) >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
-    if (Math.abs(n) >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M';
-    if (Math.abs(n) >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
+    for (var i = 0; i < MAGNITUDES.length; i++) {
+      var mag = MAGNITUDES[i];
+      if (Math.abs(n) >= mag[0]) {
+        var scaled = n / mag[0];
+        return '$' + (mag[2] === 0 ? Math.round(scaled) : scaled.toFixed(mag[2])) + mag[1];
+      }
+    }
     return usd.format(n);
   }
   function fmtPct(n) {
     if (n === null || n === undefined || !isFinite(n)) return 'n/a';
-    return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+    var sign = n > 0 ? '+' : '';
+    return sign + n.toFixed(2) + '%';
   }
   function fmtAge(days) {
     if (days === null || days === undefined) return 'unknown';
     if (days >= 365) return (days / 365).toFixed(1) + 'y';
-    return Math.max(0, Math.round(days)) + 'd';
+    var whole = Math.max(0, Math.round(days));
+    return whole + 'd';
   }
   // The model in one function: the page recomputes a row from the snapshot figures and checks the
   // number board.json carries, so the page's code and the board's data are visibly the same arithmetic.
@@ -37,23 +45,32 @@
     return Math.max(1, Math.round(row.tvl_usd * row.multiple * growthMult * maturity));
   }
 
+  // Build a DOM node: el('td', { class: 'num', text: '$1.06B' }) or
+  // el('div', { class: 'name' }, el('b', null, 'Veda'), el('span', { class: 'sub' }, '...')).
+  // Attributes: class and text set the obvious properties, html sets innerHTML,
+  // on* keys add listeners, anything else becomes an attribute.
   function el(tag, attrs) {
     var node = document.createElement(tag);
     if (attrs) {
-      Object.keys(attrs).forEach(function (k) {
-        if (k === 'class') node.className = attrs[k];
-        else if (k === 'text') node.textContent = attrs[k];
-        else if (k === 'html') node.innerHTML = attrs[k];
-        else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), attrs[k]);
-        else if (attrs[k] !== null && attrs[k] !== undefined) node.setAttribute(k, attrs[k]);
+      Object.keys(attrs).forEach(function (key) {
+        var value = attrs[key];
+        if (key === 'class') node.className = value;
+        else if (key === 'text') node.textContent = value;
+        else if (key === 'html') node.innerHTML = value;
+        else if (key.slice(0, 2) === 'on') node.addEventListener(key.slice(2), value);
+        else if (value !== null && value !== undefined) node.setAttribute(key, value);
       });
     }
     for (var i = 2; i < arguments.length; i++) {
       var child = arguments[i];
       if (child === null || child === undefined) continue;
-      if (Array.isArray(child)) child.forEach(function (c) { if (c) node.appendChild(c); });
-      else if (typeof child === 'string') node.appendChild(document.createTextNode(child));
-      else node.appendChild(child);
+      if (Array.isArray(child)) {
+        child.forEach(function (c) { if (c) node.appendChild(c); });
+      } else if (typeof child === 'string') {
+        node.appendChild(document.createTextNode(child));
+      } else {
+        node.appendChild(child);
+      }
     }
     return node;
   }
